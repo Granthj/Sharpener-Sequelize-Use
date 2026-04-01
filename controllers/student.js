@@ -1,5 +1,6 @@
 const Student = require('../models/studentSchema');
 const Course = require('../models/courseSchema');
+const Department = require('../models/departmentSchema');
 const addEntries = async(req,res)=>{
 
     try{
@@ -79,9 +80,10 @@ const studentHasManyCourseEnrolled = async (req,res)=>{
 
     try{
         const student = await Student.create(req.body.students);
+        console.log(student.id);
         const course = await Course.create({
             ...req.body.course,
-            studentId:student.id
+            StudentDetailId:student.id
         })
         res.status(201).json(course);
     }
@@ -90,11 +92,48 @@ const studentHasManyCourseEnrolled = async (req,res)=>{
         res.status(500).send(err);
     }
 }
+const addDepartment = async(req,res)=>{
+    try{
+        const {departmentName} = req.body;
+
+        const department = await Department.create({departmentname:departmentName});
+
+        res.status(201).json(department);
+    }
+    catch(err){
+        console.error(err);
+        res.status(500).send('Error at department');
+    }
+}
+const studentManyToManyDepartment = async(req,res) =>{
+
+    try{
+        const {studentId,departmentId} = req.body;
+
+        const student = await Student.findByPk(studentId,{include:Department});
+        const department = await Department.findAll({
+            where:{
+                id:departmentId
+            }
+        });
+        await student.addDepartment(department);
+        res.status(200).json({
+            message: 'linked department with student'
+        });
+        
+    }
+    catch (err) {
+        console.error(err);
+        res.status(500).send('Error in many-to-many relation');
+    }
+}
 
 module.exports = {
     addEntries,
     getEntries,
     deleteEntries,
     updateEntries,
-    studentHasManyCourseEnrolled
+    studentHasManyCourseEnrolled,
+    studentManyToManyDepartment,
+    addDepartment
 }

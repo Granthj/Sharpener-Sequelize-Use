@@ -1,7 +1,7 @@
 const {DataTypes} = require('sequelize');
 const db = require('../utils/db');
 
-const Course = db.define('COurses',{
+const Course = db.define('Courses',{
 
     id:{
         type:DataTypes.INTEGER,
@@ -11,10 +11,6 @@ const Course = db.define('COurses',{
     coursename:{
         allowNull:false,
         type:DataTypes.STRING
-    },
-    studentId:{
-        type:DataTypes.INTEGER,
-        allowNull:false
     }
 });
 module.exports = Course;
