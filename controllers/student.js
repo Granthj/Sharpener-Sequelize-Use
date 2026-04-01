@@ -1,4 +1,5 @@
 const Student = require('../models/studentSchema');
+const Course = require('../models/courseSchema');
 const addEntries = async(req,res)=>{
 
     try{
@@ -74,9 +75,26 @@ const updateEntries = async(req,res)=>{
     }
 }
 
+const studentHasManyCourseEnrolled = async (req,res)=>{
+
+    try{
+        const student = await Student.create(req.body.students);
+        const course = await Course.create({
+            ...req.body.course,
+            studentId:student.id
+        })
+        res.status(201).json(course);
+    }
+    catch(err){
+        console.log(err);
+        res.status(500).send(err);
+    }
+}
+
 module.exports = {
     addEntries,
     getEntries,
     deleteEntries,
-    updateEntries
+    updateEntries,
+    studentHasManyCourseEnrolled
 }
